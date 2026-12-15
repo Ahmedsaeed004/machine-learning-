@@ -3,93 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
-<link rel="icon" href="data:,"><title>مساعد المادة — نسخة المتصفح</title>
+<meta name="theme-color" content="#ffffff">
+<title>مساعد المادة — مشروع Advanced Machine Learning</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <span class="logo">📚</span>
-    <div>
-      <h1>مساعد المادة</h1>
-      <p class="sub">نسخة المتصفح — تشتغل من غير سيرفر</p>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="titles">
+      <p class="eyebrow">مشروع مادة Advanced Machine Learning</p>
+      <h1>مساعد المادة — نظام استرجاع وإجابة من محاضرات الكورس</h1>
+      <p class="byline">إعداد: أحمد السعيد حسن · نسخة تعمل بالكامل داخل المتصفح</p>
     </div>
+    <div id="status" class="status loading">جارٍ تحميل المحاضرات…</div>
   </div>
-  <div id="status" class="status loading">بيحمّل المحاضرات…</div>
+  <nav class="tabs wrap" id="tabs" aria-label="أقسام التطبيق">
+    <button class="tab active" data-tab="ask">اسأل</button>
+    <button class="tab" data-tab="quiz">كويز</button>
+    <button class="tab" data-tab="dash">لوحة المتابعة</button>
+    <button class="tab" data-tab="todo">المهام</button>
+    <button class="tab" data-tab="docs">المستندات</button>
+    <button class="tab" data-tab="about">عن المشروع</button>
+  </nav>
 </header>
 
-<nav class="tabs" id="tabs">
-  <button class="tab active" data-tab="ask">اسأل</button>
-  <button class="tab" data-tab="quiz">كويز</button>
-  <button class="tab" data-tab="dash">داشبورد</button>
-  <button class="tab" data-tab="todo">مهام</button>
-  <button class="tab" data-tab="docs">المستندات</button>
-</nav>
-
-<main>
+<main class="wrap">
   <!-- ASK -->
   <section id="pane-ask" class="pane active">
-    <div class="chips" id="chips"></div>
+    <div class="chips" id="chips" aria-label="أسئلة جاهزة"></div>
     <form id="askForm" class="askbox" autocomplete="off">
-      <input id="q" type="text" placeholder="اكتب سؤالك بالعربي أو الإنجليزي…" enterkeyhint="search">
+      <input id="q" type="text" placeholder="اكتب سؤالك بالعربية أو الإنجليزية…" enterkeyhint="search">
       <button type="submit" id="askBtn" disabled>اسأل</button>
     </form>
-    <div id="answer" class="answer empty">اختار سؤال من فوق أو اكتب سؤالك.</div>
+    <div id="answer" class="answer empty">اختر سؤالًا من الأعلى، أو اكتب سؤالك واضغط «اسأل».</div>
     <div id="sources"></div>
   </section>
 
   <!-- QUIZ -->
   <section id="pane-quiz" class="pane">
+    <p class="hint">تُولَّد الأسئلة من نص المحاضرات نفسها: جملة يُحذف منها مصطلح، وأربع اختيارات.</p>
     <div class="row">
-      <label class="lbl">عدد الأسئلة: <b id="nqVal">5</b></label>
+      <label class="lbl" for="nq">عدد الأسئلة: <b id="nqVal">5</b></label>
       <input id="nq" type="range" min="3" max="10" value="5">
     </div>
-    <button id="genQuiz" class="primary" disabled>ولّد الأسئلة</button>
+    <button id="genQuiz" class="primary" disabled>توليد الأسئلة</button>
     <div id="quiz" class="quiz"></div>
-    <button id="gradeQuiz" class="ghost" hidden>صحّح الإجابات</button>
+    <button id="gradeQuiz" class="ghost" hidden>تصحيح الإجابات</button>
     <div id="quizResult" class="result" hidden></div>
   </section>
 
   <!-- DASHBOARD -->
   <section id="pane-dash" class="pane">
     <div class="cards">
-      <div class="card"><span class="k">الملفات</span><span class="v" id="cFiles">—</span></div>
+      <div class="card"><span class="k">الملفات المفهرسة</span><span class="v" id="cFiles">—</span></div>
       <div class="card"><span class="k">الصفحات</span><span class="v" id="cPages">—</span></div>
-      <div class="card"><span class="k">المقاطع</span><span class="v" id="cChunks">—</span></div>
-      <div class="card"><span class="k">أسئلة اتسألت</span><span class="v" id="cQ">0</span></div>
+      <div class="card"><span class="k">المقاطع النصية</span><span class="v" id="cChunks">—</span></div>
+      <div class="card"><span class="k">أسئلة مطروحة</span><span class="v" id="cQ">0</span></div>
     </div>
-    <h3>آخر الأسئلة</h3>
-    <ul id="recent" class="list"><li class="muted">لسه مفيش أسئلة.</li></ul>
-    <h3>تغطية المصادر</h3>
-    <ul id="coverage" class="list"><li class="muted">هيظهر بعد أول سؤال.</li></ul>
+    <h2>آخر الأسئلة</h2>
+    <ul id="recent" class="list"><li class="muted">لم تُطرح أسئلة بعد.</li></ul>
+    <h2>تغطية المصادر</h2>
+    <p class="hint">عدد الأسئلة التي استُشهد فيها بكل محاضرة.</p>
+    <ul id="coverage" class="list"><li class="muted">تظهر بعد أول سؤال.</li></ul>
     <button id="clearStats" class="ghost small">تصفير الإحصائيات</button>
   </section>
 
   <!-- TODO -->
   <section id="pane-todo" class="pane">
     <form id="todoForm" class="askbox" autocomplete="off">
-      <input id="todoInput" type="text" placeholder="مهمة جديدة…" enterkeyhint="done">
-      <button type="submit">أضف</button>
+      <input id="todoInput" type="text" placeholder="أضف مهمة…" enterkeyhint="done">
+      <button type="submit">إضافة</button>
     </form>
     <ul id="todos" class="list todos"></ul>
-    <p class="muted small">بتتحفظ على جهازك (localStorage) وبتفضل بعد ما تقفل الصفحة.</p>
+    <p class="hint">تُحفظ المهام على هذا الجهاز (localStorage) وتبقى بعد إغلاق الصفحة.</p>
   </section>
 
   <!-- DOCS -->
   <section id="pane-docs" class="pane">
     <label class="upload">
       <input id="pdfInput" type="file" accept="application/pdf" multiple hidden>
-      <span class="btn-upload">＋ ارفع محاضرة PDF من جهازك</span>
+      <span class="btn-upload">رفع محاضرة PDF من الجهاز</span>
     </label>
-    <p class="muted small">الملف بيتقرأ ويفهرس جوه المتصفح، والنص بيتحفظ على جهازك — مش بيتبعت لأي سيرفر.</p>
-    <div id="uploadStatus" class="muted small"></div>
+    <p class="hint">يُقرأ الملف ويُفهرس داخل المتصفح، ويُحفظ النص على جهازك فقط. لا يُرسل أي شيء إلى أي خادم.</p>
+    <div id="uploadStatus" class="hint"></div>
     <div id="docList"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="pane-about" class="pane">
+    <h2>المشكلة</h2>
+    <p>مذاكرة محاضرات المادة من ملفات PDF طويلة تعني بحثًا يدويًا عن المعلومة داخل عشرات الصفحات،
+    ثم تخمين أي سلايد تحتوي الإجابة. الهدف هنا: سؤال واحد بالعربية أو الإنجليزية يعود بإجابة
+    مأخوذة من المحاضرات نفسها، مع اسم الملف ورقم الصفحة.</p>
+
+    <h2>طريقة العمل</h2>
+    <ol class="steps">
+      <li><b>القراءة:</b> تُستخرج نصوص كل صفحة من ملفات PDF داخل المتصفح باستخدام PDF.js، ثم تُنظَّف
+      (إزالة التشكيل والتطويل، وتوحيد الألف والياء والتاء المربوطة) وتُقطَّع إلى مقاطع من جملتين إلى ثلاث.</li>
+      <li><b>الفهرسة والاسترجاع:</b> تمثيل TF-IDF هجين لكل مقطع: كلمات مفردة وثنائيات كلمات، مع
+      ثلاثيات إلى خماسيات حروف لتغطية اشتقاق العربية. تُرتَّب المقاطع بجيب تمام الزاوية بين متجه
+      السؤال والمقطع، مع ترجيح للمصطلحات النادرة ومعاملات بسيطة حسب نوع السؤال (خطوات، مقارنة، تعريف، سبب).</li>
+      <li><b>الإجابة:</b> استخراجية بالكامل — تُختار الجمل الأعلى تطابقًا مع السؤال من أفضل المقاطع،
+      وتُعرض مع مصدرها. لا يوجد نموذج لغوي مولِّد، فلا يمكن أن يخترع معلومة غير موجودة في السلايدات.</li>
+      <li><b>الكويز:</b> جمل تُختار من المحاضرات، يُحذف منها مصطلح رئيسي، وتُبنى الاختيارات الخاطئة من
+      مصطلحات أخرى في نفس النص وبنفس اللغة.</li>
+    </ol>
+
+    <h2>حدود النظام</h2>
+    <ul class="limits">
+      <li>لا يوجد OCR: السلايدات المصوّرة (سكان) لا تُفهرس، ولا بد من نسخة نصية.</li>
+      <li>الاسترجاع معجمي لا دلالي: صياغة مختلفة جدًا للسؤال قد تُخفِق، والمرادفات غير المذكورة في النص لا تُطابق.</li>
+      <li>الترتيب يعتمد على تشابه الأسطح، فسؤال «ما الفرق بين X و Y» قد يعود بصفحة المقدمة بدل صفحة المقارنة.</li>
+      <li>جودة النص المستخرج من PDF متغيّرة: بعض الحروف العربية المتصلة قد تظهر في صورة قريبة لكن غير مطابقة.</li>
+      <li>الإجابة لا تزيد عن ثلاث جمل منتقاة، وهي ملخِّصة لا شارحة.</li>
+      <li>الرفع والتخزين محليان: مسح بيانات المتصفح يمحو المحاضرات المضافة.</li>
+    </ul>
+
+    <h2>النسخة الرسمية</h2>
+    <p>هذه نسخة عرض تعمل في المتصفح. النسخة الأصلية مكتوبة بـ Python وStreamlit، وتضم التقييم
+    (١٢ سؤالًا: hit@1 = 83%، hit@3 = 100%) وتقرير المشروع، وهي في
+    <a href="https://github.com/Ahmedsaeed004/machine-learning-" target="_blank" rel="noopener">المستودع على GitHub</a>.</p>
   </section>
 </main>
 
-<footer class="foot">
-  <span>المشروع الرسمي (Streamlit + Python) على <a href="https://github.com/Ahmedsaeed004/machine-learning-" target="_blank" rel="noopener">GitHub</a></span>
+<footer class="site-foot wrap">
+  <span>مشروع مادة Advanced Machine Learning — أحمد السعيد حسن</span>
 </footer>
 
 <script src="vendor/pdf.min.js"></script>

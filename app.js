@@ -316,7 +316,7 @@
       box.appendChild(el("div", "", q.text));
       box.appendChild(el("div", "meta", `${q.doc || "—"} · ${new Date(q.ts).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}`));
       li.appendChild(box);
-      const b = el("button", "", "＋");
+      const b = el("button", "", "+");
       b.title = "حوّلها لمهمة"; b.setAttribute("aria-label", "حوّل السؤال لمهمة");
       b.onclick = () => { addTodo("أراجع: " + q.text); switchTab("todo"); };
       li.appendChild(b);
@@ -338,11 +338,11 @@
     if (!todos.length) { ul.appendChild(el("li", "muted", "مفيش مهام. أضف واحدة من فوق.")); return; }
     todos.forEach((t) => {
       const li = el("li", t.done ? "done" : "");
-      const b1 = el("button", "", t.done ? "☑" : "☐");
+      const b1 = el("button", "", t.done ? "✓" : "○");
       b1.setAttribute("aria-label", "تحديد كخلصت");
       b1.onclick = () => { t.done = !t.done; save(LS_T, todos); renderTodos(); };
       const txt = el("span", "txt", t.text);
-      const del = el("button", "", "🗑");
+      const del = el("button", "", "✕");
       del.setAttribute("aria-label", "مسح");
       del.onclick = () => { todos = todos.filter((x) => x.id !== t.id); save(LS_T, todos); renderTodos(); };
       li.append(b1, txt, del); ul.appendChild(li);
@@ -482,7 +482,7 @@
     saved.forEach((rec) => {
       const line = el("div", "docline");
       const t = el("span", "", `${rec.name} — ${rec.pages.length} صفحة`);
-      const del = el("button", "", "🗑");
+      const del = el("button", "", "✕");
       del.setAttribute("aria-label", "امسح المحاضرة");
       del.onclick = async () => {
         await idbDel(rec.id);
