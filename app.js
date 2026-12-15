@@ -149,8 +149,8 @@
       h.sents.forEach((s, si) => {
         const words = (normalize(s).match(WORD_RE) || []);
         let overlap = 0;
-        for (const w of words) if (qTerms.has(w)) overlap++;
-        const score = overlap * 3 + (1 / (rank + 1)) * 0.6 - si * 0.08;
+        for (const w of words) if (qTerms.has(w)) overlap += (state.idf.get("w:" + w) || 1);
+        const score = overlap * 2 + (1 / (rank + 1)) * 0.6 - si * 0.08;
         if (s.length >= 30) cand.push({ s, score, overlap, doc: h.doc, page: h.page });
       });
     });
