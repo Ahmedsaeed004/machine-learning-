@@ -38,6 +38,24 @@
   const WORD_RE = /[\u0600-\u06FF]+|[A-Za-z][A-Za-z0-9_'-]*|\d+/g;
 
   const LIG = { "\uFB00": "ff", "\uFB01": "fi", "\uFB02": "fl", "\uFB03": "ffi", "\uFB04": "ffl", "\uFB05": "st", "\uFB06": "st" };
+  function itemsToText(items) {
+    let out = "";
+    let prev = null;
+    for (const it of items) {
+      const str = it.str || "";
+      if (!str) continue;
+      if (prev) {
+        const sameLine = Math.abs(it.transform[5] - prev.transform[5]) < 1.5;
+        const gap = it.transform[4] - (prev.transform[4] + (prev.width || 0));
+        const asciiJoin = sameLine && gap < 1.3 && /[A-Za-z]$/.test(prev.str) && /^[A-Za-z]/.test(str);
+        if (!asciiJoin) out += " ";
+      }
+      out += str;
+      prev = it;
+    }
+    return out;
+  }
+
   function cleanText(t) {
     let s0 = (t || "").replace(/[\uFB00-\uFB06]/g, (m) => LIG[m] || m);
     try { s0 = s0.normalize("NFKC"); } catch (e) {}
@@ -286,7 +304,7 @@
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
-      let text = content.items.map((i) => i.str).join(" ");
+      let text = itemsToText(content.items);
       out.push({ doc: name, page: p, text: joinWrapped(cleanText(text)) });
     }
     return out;
@@ -454,7 +472,7 @@
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
-      let text = content.items.map((i) => i.str).join(" ");
+      let text = itemsToText(content.items);
       text = joinWrapped(cleanText(text));
       out.push({ doc: item.name, page: p, text });
       if (onPage) onPage(p, pdf.numPages);
