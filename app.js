@@ -31,6 +31,7 @@
     return (s || "").replace(AR_DIAC, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[ـ]/g, "")
+      .replace(/[\u061F?\u060C,\u061B;:.!\u2026()\[\]{}"'“”«»\u00b7]/g, " ")
       .toLowerCase().replace(/\s+/g, " ").trim();
   }
   const hasArabic = (s) => /[\u0600-\u06FF]/.test(s || "");
@@ -132,9 +133,45 @@
     state.vectors = docs.map((t) => vecOf(t, idf));
   }
 
+  function intentOf(qn) {
+    if (/خطوات|ازاي|إزاي|كيف|steps?|how (do|does|to|can|is)|process/.test(qn)) return "steps";
+    if (/الفرق|فرق|مقارنه|difference|compare|versus|\bvs\b/.test(qn)) return "cmp";
+    if (/^(what is|what are|ايه هو|ايه هي|ما هو|ما هي|define|تعريف|يعني ايه)/.test(qn)) return "def";
+    if (/ليه|ليش|why|امتى|إمتى|when|حدود|limits?|مشاكل|problems?/.test(qn)) return "why";
+    return null;
+  }
+  const INTENT_MARKERS = {
+    steps: /خطوات|الخطوه|اولا|اول|بعدها|ثم |نبدا|الخطوه|step|first|then|next|process/,
+    cmp: /مقارنه|الفرق|difference|compare|versus|comparison/,
+    why: /لان|لأن|عشان|بسبب|لذلك|حدود|مش سهل|because|therefore|limits?|drawback|fails?/
+  };
+
   function search(query, k = 4) {
-    const qv = vecOf(termsOf(query), state.idf);
-    const scored = state.vectors.map((v, i) => ({ i, score: cosine(qv, v) }));
+    const qn = normalize(query);
+    const intent = intentOf(qn);
+    const qTerms = termsOf(query);
+    const qv = vecOf(qTerms, state.idf);
+    const rare = [...new Set(qTerms.filter((t) => t.startsWith("w:") && (state.idf.get(t) || 0) > 1.6))];
+    const scored = state.vectors.map((v, i) => {
+      let cover = 0;
+      if (rare.length) {
+        const terms = new Set(termsOf(state.chunks[i].text));
+        for (const t of rare) if (terms.has(t)) cover++;
+        cover = cover / rare.length;
+      }
+      let bonus = 0.35 * cover;
+      const ctext = state.chunks[i].text;
+      if (intent && INTENT_MARKERS[intent] && INTENT_MARKERS[intent].test(normalize(ctext))) bonus += 0.18;
+      if (intent === "def") {
+        const headWords = new Set((normalize(ctext).slice(0, 90).match(WORD_RE) || []));
+        for (const t of qTerms) if (t.startsWith("w:") && headWords.has(t.slice(2))) { bonus += 0.22; break; }
+      }
+      if (intent === "cmp") {
+        const cn = normalize(ctext);
+        if (/مقارنه|comparison|المقارنه/.test(cn)) bonus += 0.25;
+      }
+      return { i, score: cosine(qv, v) + bonus };
+    });
     scored.sort((a, b) => b.score - a.score);
     return scored.slice(0, k).filter((s) => s.score > 0.01)
       .map((s) => ({ ...state.chunks[s.i], score: s.score }));
@@ -518,5 +555,6 @@
   $("#pdfInput").addEventListener("change", (e) => handleFiles(e.target.files));
   $("#clearStats").addEventListener("click", () => { questions = []; save(LS_Q, questions); renderDash(); });
 
+  window.__ca = { state, search, answerFor, termsOf, buildIndex };
   boot();
 })();
