@@ -152,3 +152,9 @@ input[type=range]{flex:1;accent-color:var(--accent)}
   .site-head h1{font-size:1.06rem}
   .byline{font-size:.76rem}
 }
+
+.bullet{position:relative;padding-inline-start:16px;margin:0 0 4px;font-size:.94rem;line-height:1.85}
+.bullet::before{content:"";position:absolute;inset-inline-start:2px;top:.72em;width:5px;height:5px;
+  border-radius:50%;background:var(--accent);opacity:.75}
+.bsrc{font-size:.74rem;color:var(--muted);margin:0 0 12px;padding-inline-start:16px;
+  font-family:ui-monospace,monospace}

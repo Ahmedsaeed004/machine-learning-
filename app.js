@@ -179,7 +179,7 @@
 
   function answerFor(query) {
     const hits = search(query, 4);
-    if (!hits.length) return { text: "مالقيتش حاجة في المحاضرات عن السؤال ده. جرّب كلمات تانية من السلايدات.", hits: [], engine: "استرجاع" };
+    if (!hits.length) return { items: [], text: "لم أجد في المحاضرات ما يجيب عن هذا السؤال. جرّب صياغة أخرى بكلمات من السلايدات.", hits: [], engine: "استرجاع" };
     const qTerms = new Set(termsOf(query).filter((t) => t.startsWith("w:")).map((t) => t.slice(2)));
     const cand = [];
     hits.forEach((h, rank) => {
@@ -202,8 +202,8 @@
       seen.add(key); picked.push(c);
       if (picked.length >= 3) break;
     }
-    const lines = picked.map((c) => `• ${c.s}\n   المصدر: ${c.doc} — صفحة ${c.page}`);
-    return { text: lines.join("\n\n"), hits, engine: `استرجاع محلي · أفضل تشابه ${hits[0].score.toFixed(3)}` };
+    const items = picked.map((c) => ({ text: c.s, doc: c.doc, page: c.page }));
+    return { items, hits, engine: `استرجاع محلي · أفضل تشابه ${hits[0].score.toFixed(3)}` };
   }
 
   // ---------- كويز ----------
@@ -368,7 +368,19 @@
     box.classList.remove("empty");
     box.innerHTML = "";
     const h = el("p", "q-echo", "س: " + q); box.appendChild(h);
-    const body = el("div"); body.textContent = res.text; box.appendChild(body);
+    if (res.items && res.items.length) {
+      res.items.forEach((it) => {
+        const b = el("div", "bullet");
+        b.setAttribute("dir", "auto");
+        b.textContent = it.text;
+        const src = el("div", "bsrc");
+        src.setAttribute("dir", "auto");
+        src.textContent = `${it.doc} — صفحة ${it.page}`;
+        box.appendChild(b); box.appendChild(src);
+      });
+    } else {
+      const body = el("div"); body.textContent = res.text || ""; box.appendChild(body);
+    }
     const eng = el("div", "src", res.engine); box.appendChild(eng);
     const src = $("#sources"); src.innerHTML = "";
     if (res.hits && res.hits.length) {
