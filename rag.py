@@ -202,6 +202,12 @@ class RagIndex:
         for i in order:
             hits.append(Hit(self.chunks[int(i)], float(combo[i]),
                             float(ws[int(i)]), float(cs[int(i)])))
+        # optional Gradient Boosting re-ranker (rerank.py). No model -> unchanged order.
+        try:
+            from rerank import maybe_rerank
+            hits = maybe_rerank(self, query, hits)
+        except Exception:
+            pass
         return hits
 
     # -- vocabulary helpers -----------------------------------------------------

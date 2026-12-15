@@ -1,0 +1,19 @@
+{
+  "features": [
+    "tfidf_score",
+    "word_coverage",
+    "rare_coverage",
+    "intent_match",
+    "intent_steps",
+    "intent_diff",
+    "intent_why",
+    "retriever_position",
+    "chunk_length",
+    "has_digits",
+    "has_list_marks",
+    "is_arabic"
+  ],
+  "n_train_rows": 444,
+  "n_positive": 64,
+  "queries": 37
+}
