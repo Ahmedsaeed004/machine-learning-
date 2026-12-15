@@ -58,7 +58,7 @@
   }
   function splitSentences(t) {
     const parts = t.split(/(?<=[.!?؟])\s+|\n+/);
-    return parts.map((s) => s.trim()).filter((s) => s.length >= 25 && WORD_RE.test(s));
+    return parts.map((s) => s.trim()).filter((s) => s.length >= 18 && WORD_RE.test(s));
   }
 
   // ---------- فهرسة TF-IDF ----------
@@ -151,7 +151,7 @@
         let overlap = 0;
         for (const w of words) if (qTerms.has(w)) overlap += (state.idf.get("w:" + w) || 1);
         const score = overlap * 2 + (1 / (rank + 1)) * 0.6 - si * 0.08;
-        if (s.length >= 30) cand.push({ s, score, overlap, doc: h.doc, page: h.page });
+        if (s.length >= 20) cand.push({ s, score, overlap, doc: h.doc, page: h.page });
       });
     });
     const withOverlap = cand.filter((c) => c.overlap > 0);
