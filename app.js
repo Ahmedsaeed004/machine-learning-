@@ -37,8 +37,14 @@
   const hasArabic = (s) => /[\u0600-\u06FF]/.test(s || "");
   const WORD_RE = /[\u0600-\u06FF]+|[A-Za-z][A-Za-z0-9_'-]*|\d+/g;
 
+  const LIG = { "\uFB00": "ff", "\uFB01": "fi", "\uFB02": "fl", "\uFB03": "ffi", "\uFB04": "ffl", "\uFB05": "st", "\uFB06": "st" };
   function cleanText(t) {
-    return (t || "")
+    let s0 = (t || "").replace(/[\uFB00-\uFB06]/g, (m) => LIG[m] || m);
+    try { s0 = s0.normalize("NFKC"); } catch (e) {}
+    // pdf.js sometimes inserts a space inside a word right after an fi/fl/ff ligature ("overfi t")
+    s0 = s0.replace(/([A-Za-z]*)(fi|fl|ff|ffi|ffl)\s+([a-z]{1,5})\b/g, (m, a, lig, tail) =>
+      (a + lig).length >= 2 ? a + lig + tail : m);
+    return s0
       .replace(/\r/g, "\n")
       .replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]/g, (m) => m) // presentation forms kept; normalize() handles them
       .replace(/[ \t]+/g, " ")
