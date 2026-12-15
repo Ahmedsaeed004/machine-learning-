@@ -1,8 +1,0 @@
-# Core - everything works offline with only these four packages.
-streamlit==1.65.0
-pypdf==7.3.1
-scikit-learn==1.7.2
-numpy==2.2.6
-
-# Optional (not required): a free LLM key (Groq / Gemini) improves answer wording.
-# No extra package needed - the app calls the API with the Python standard library.
