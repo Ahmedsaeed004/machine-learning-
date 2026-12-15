@@ -78,6 +78,12 @@
 
   <!-- DOCS -->
   <section id="pane-docs" class="pane">
+    <label class="upload">
+      <input id="pdfInput" type="file" accept="application/pdf" multiple hidden>
+      <span class="btn-upload">＋ ارفع محاضرة PDF من جهازك</span>
+    </label>
+    <p class="muted small">الملف بيتقرأ ويفهرس جوه المتصفح، والنص بيتحفظ على جهازك — مش بيتبعت لأي سيرفر.</p>
+    <div id="uploadStatus" class="muted small"></div>
     <div id="docList"></div>
   </section>
 </main>

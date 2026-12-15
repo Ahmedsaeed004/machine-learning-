@@ -82,3 +82,11 @@ h3{font-size:.92rem;margin:16px 0 8px;color:#2b3440}
 .foot a{color:var(--brand2)}
 .progress{height:6px;background:#e9edf1;border-radius:99px;overflow:hidden;margin:6px 0 14px}
 .progress > i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+
+.upload{display:block;margin-bottom:8px}
+.btn-upload{display:block;text-align:center;background:var(--brand);color:#fff;font-weight:700;
+  border-radius:12px;padding:14px;font-size:1rem;cursor:pointer}
+.btn-upload:active{opacity:.85}
+.docline{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.85rem}
+.docline button{border:0;background:transparent;font-size:1rem;color:#8a94a1;cursor:pointer}

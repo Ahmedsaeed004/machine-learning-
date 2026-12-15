@@ -215,6 +215,49 @@
     return out;
   }
 
+  // ---------- IndexedDB: محاضرات المستخدم ----------
+  const DB_NAME = "ca_docs_v1", STORE = "docs";
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbAll() {
+    try { const db = await idb(); return await new Promise((res) => { const q = db.transaction(STORE, "readonly").objectStore(STORE).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); }
+    catch { return []; }
+  }
+  async function idbPut(rec) {
+    try { const db = await idb(); return await new Promise((res) => { const st = db.transaction(STORE, "readwrite").objectStore(STORE); const q = st.put(rec); q.onsuccess = () => res(true); q.onerror = () => res(false); }); }
+    catch { return false; }
+  }
+  async function idbDel(id) {
+    try { const db = await idb(); return await new Promise((res) => { const st = db.transaction(STORE, "readwrite").objectStore(STORE); const q = st.delete(id); q.onsuccess = () => res(true); q.onerror = () => res(false); }); }
+    catch { return false; }
+  }
+
+  async function pagesFromArrayBuffer(name, buf) {
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const out = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      let text = content.items.map((i) => i.str).join(" ");
+      out.push({ doc: name, page: p, text: joinWrapped(cleanText(text)) });
+    }
+    return out;
+  }
+
+  function reindex() {
+    buildIndex(state.pages);
+    state.ready = state.pages.length > 0;
+    $("#askBtn").disabled = !state.ready;
+    $("#genQuiz").disabled = !state.ready;
+    setStatus(`جاهز · ${state.pages.length} صفحة`, "ok");
+    renderDocs(); renderDash();
+  }
+
   // ---------- تخزين محلي ----------
   const LS_Q = "ca_questions_v1", LS_T = "ca_todos_v1";
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
@@ -377,6 +420,8 @@
         total += pages.length; done = done; perDoc.push(...pages);
         prog.firstChild.style.width = "60%";
       }
+      const saved = await idbAll();
+      for (const rec of saved) perDoc.push(...rec.pages);
       state.pages = perDoc;
       buildIndex(perDoc);
       state.ready = true;
@@ -391,6 +436,48 @@
       setStatus("حصلت مشكلة في التحميل", "");
       $("#answer").textContent = "مش قادر أقرا الـPDF: " + e.message;
     }
+  }
+
+  async function renderUploaded() {
+    const box = $("#docList");
+    const saved = await idbAll();
+    box.querySelectorAll(".docline").forEach((n) => n.remove());
+    saved.forEach((rec) => {
+      const line = el("div", "docline");
+      const t = el("span", "", `${rec.name} — ${rec.pages.length} صفحة`);
+      const del = el("button", "", "🗑");
+      del.setAttribute("aria-label", "امسح المحاضرة");
+      del.onclick = async () => {
+        await idbDel(rec.id);
+        state.pages = state.pages.filter((p) => p.doc !== rec.name);
+        reindex(); renderUploaded();
+        $("#uploadStatus").textContent = `اتمسحت: ${rec.name}`;
+      };
+      line.append(t, del);
+      box.prepend(line);
+    });
+  }
+
+  async function handleFiles(files) {
+    const list = [...files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+    if (!list.length) return;
+    const st = $("#uploadStatus");
+    for (const f of list) {
+      st.textContent = `بيقرا ${f.name}…`;
+      try {
+        const buf = await f.arrayBuffer();
+        const pages = await pagesFromArrayBuffer(f.name, buf);
+        if (!pages.length) { st.textContent = `${f.name}: مفيش نص مقروء (يمكن سكان صورة).`; continue; }
+        state.pages = state.pages.filter((p) => p.doc !== f.name).concat(pages);
+        reindex();
+        await idbPut({ id: f.name, name: f.name, pages, ts: Date.now() });
+        await renderUploaded();
+        st.textContent = `اتضاف: ${f.name} (${pages.length} صفحة)`;
+      } catch (e) {
+        st.textContent = `مش قادر أقرا ${f.name}: ${e.message}`;
+      }
+    }
+    $("#pdfInput").value = "";
   }
 
   function renderDocs() {
@@ -408,6 +495,7 @@
       });
       box.appendChild(d);
     });
+    renderUploaded();
   }
 
   // ---------- ربط ----------
@@ -427,6 +515,7 @@
   $("#gradeQuiz").addEventListener("click", gradeQuiz);
   $("#nq").addEventListener("input", (e) => { $("#nqVal").textContent = e.target.value; });
   $("#todoForm").addEventListener("submit", (e) => { e.preventDefault(); addTodo($("#todoInput").value); $("#todoInput").value = ""; });
+  $("#pdfInput").addEventListener("change", (e) => handleFiles(e.target.files));
   $("#clearStats").addEventListener("click", () => { questions = []; save(LS_Q, questions); renderDash(); });
 
   boot();
