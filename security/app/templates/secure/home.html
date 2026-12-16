@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>MiniBlog — التعليقات (نسخة مصلّحة)</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Mini<span>Blog</span></div>
+  <div class="nav">
+    <span class="badge ok">نسخة مصلّحة — Hardened</span>
+    {% if user %}<span>مسجّل كـ: <b>{{ user }}</b></span> <a href="/logout">خروج</a>{% else %}<a href="/login">تسجيل الدخول</a>{% endif %}
+    <a href="/audit">سجل الأمان</a>
+  </div>
+</header>
+<div class="wrap">
+  {% if user %}
+  <div class="sessionbar ok">
+    مسجّل الدخول الآن باسم: <b>{{ user }}</b>
+  </div>
+  {% endif %}
+  <div class="card">
+    <h1>التعليقات</h1>
+    <p class="sub">نفس التعليقات، بس المخرجات بقت متعمَّل عليها escaping قبل العرض.</p>
+    {% for c in comments %}
+      <div class="comment">
+        <div class="meta"><b>{{ c['author'] }}</b> — {{ c['created_at'] }}</div>
+        {# الإصلاح: بدون |safe — Jinja2 بيعمل escaping تلقائي لكل المتغيرات #}
+        <div class="body" dir="auto">{{ c['body'] }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>اكتب تعليق</h2>
+    <form method="post" action="/comment" autocomplete="off">
+      <label for="author">الاسم</label>
+      <input id="author" type="text" name="author" value="guest">
+      <label for="body">التعليق</label>
+      <textarea id="body" name="body"></textarea>
+      <button type="submit">أضف التعليق</button>
+    </form>
+    <div class="hint">لو حد كتب &lt;script&gt; هيتعرض كنص عادي، مش هيتنفّذ.</div>
+  </div>
+</div>
+</body>
+</html>

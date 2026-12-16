@@ -1,0 +1,7 @@
+[
+  {
+    "name": "session",
+    "httpOnly": true,
+    "sameSite": "Lax"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "file": "01_vuln_login.png",
+    "label": "Vulnerable login page",
+    "url": "http://127.0.0.1:5001/login",
+    "taken_at": "2026-12-15T20:58:20.020Z"
+  },
+  {
+    "file": "02_sqli_bypass_payload.png",
+    "label": "SQLi payload typed into the login form",
+    "url": "http://127.0.0.1:5001/login",
+    "taken_at": "2026-12-15T20:58:20.141Z"
+  },
+  {
+    "file": "03_sqli_bypass_result.png",
+    "label": "Logged in as admin without knowing the password",
+    "url": "http://127.0.0.1:5001/",
+    "taken_at": "2026-12-15T20:58:22.256Z"
+  },
+  {
+    "file": "04_sqli_union_payload.png",
+    "label": "UNION-based payload typed into the login form",
+    "url": "http://127.0.0.1:5001/login",
+    "taken_at": "2026-12-15T20:58:23.739Z"
+  },
+  {
+    "file": "05_sqli_union_dump.png",
+    "label": "users table (usernames + plaintext passwords) dumped through the login form",
+    "url": "http://127.0.0.1:5001/",
+    "taken_at": "2026-12-15T20:58:25.857Z"
+  },
+  {
+    "file": "06_sqli_query_built.png",
+    "label": "Failed attempt showing the raw SQL built by string concatenation",
+    "url": "http://127.0.0.1:5001/login",
+    "taken_at": "2026-12-15T20:58:28.256Z"
+  },
+  {
+    "file": "07_xss_payload_typed.png",
+    "label": "XSS payload typed into the comment box",
+    "url": "http://127.0.0.1:5001/",
+    "taken_at": "2026-12-15T20:58:37.602Z"
+  },
+  {
+    "file": "08_xss_executed.png",
+    "label": "Stored XSS runs on page load: page defaced and the remember_me cookie read by script",
+    "url": "http://127.0.0.1:5001/",
+    "taken_at": "2026-12-15T20:58:40.355Z"
+  },
+  {
+    "file": "09_secure_login.png",
+    "label": "Hardened login page",
+    "url": "http://127.0.0.1:5002/login",
+    "taken_at": "2026-12-15T20:58:41.618Z"
+  },
+  {
+    "file": "10_secure_sqli_attempt.png",
+    "label": "Same SQLi payload typed into the hardened login form",
+    "url": "http://127.0.0.1:5002/login",
+    "taken_at": "2026-12-15T20:58:41.718Z"
+  },
+  {
+    "file": "11_secure_sqli_failed.png",
+    "label": "Same payload rejected: the parameterized query treats it as a plain string",
+    "url": "http://127.0.0.1:5002/login",
+    "taken_at": "2026-12-15T20:58:42.800Z"
+  },
+  {
+    "file": "14_secure_login_success.png",
+    "label": "Correct password accepted on the hardened app: PBKDF2 hash verification works",
+    "url": "http://127.0.0.1:5002/",
+    "taken_at": "2026-12-15T20:58:46.840Z"
+  },
+  {
+    "file": "12_secure_audit_log.png",
+    "label": "Audit log: injection attempts recorded as failed, legit login recorded as success",
+    "url": "http://127.0.0.1:5002/audit",
+    "taken_at": "2026-12-15T20:58:47.885Z"
+  },
+  {
+    "file": "13_secure_xss_escaped.png",
+    "label": "Same XSS payload rendered as harmless text: no script runs, page intact",
+    "url": "http://127.0.0.1:5002/",
+    "taken_at": "2026-12-15T20:58:51.549Z"
+  }
+]

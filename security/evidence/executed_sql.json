@@ -1,0 +1,4 @@
+{
+  "failed_login": "SELECT id, username, role FROM users WHERE username = 'admin' AND '1'='2' AND password = 'wrongpass'",
+  "xss_dom": "remember_me=admin|admin"
+}

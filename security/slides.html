@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطّط العرض (١٦ سلايد) — مشروع Information Security</title>
+<style>
+:root{--ink:#16202e;--muted:#5b6b80;--line:#dfe6ef;--bg:#f5f7fb;--card:#fff;--accent:#1a6bd6;--accent-dark:#12335f;--code:#0f1621}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,"Helvetica Neue",Arial,sans-serif;line-height:1.85;font-size:16.5px;direction:rtl;text-align:right;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.topbar{background:#0f1a2b;color:#c9d6e8;font-size:13.5px}
+.topbar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:11px 18px;flex-wrap:wrap}
+.topbar b{color:#fff;font-weight:600}
+.topbar nav{display:flex;gap:16px;flex-wrap:wrap}
+.topbar a{color:#dce6f5;text-decoration:none}
+.topbar a:hover{color:#fff;text-decoration:underline}
+.hero{padding:40px 0 6px}
+.eyebrow{font-size:13.5px;letter-spacing:.02em;color:var(--accent);font-weight:700;margin:0}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.35;margin:8px 0 12px;color:#0f1a2b;font-weight:800}
+.byline{color:var(--muted);font-size:15.5px;margin:0}
+.cover{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cover table{width:100%;border-collapse:collapse;font-size:15px}
+.cover td{padding:10px 16px;border-bottom:1px solid var(--line)}
+.cover tr:last-child td{border-bottom:0}
+.cover td:first-child{width:38%;color:var(--muted);background:#fafcff}
+.blank{color:#b4432f;font-weight:700;letter-spacing:.06em}
+.notice{background:#fff8e8;border:1px solid #f0dcae;color:#7a5a12;padding:12px 16px;border-radius:12px;font-size:14.5px;margin-top:16px}
+.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:28px 0 6px}
+.dl{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.dl:hover{border-color:var(--accent);box-shadow:0 8px 22px rgba(26,107,214,.12);transform:translateY(-1px)}
+.dl .k{font-size:12px;color:var(--accent);font-weight:700}
+.dl b{display:block;font-size:16.5px;margin:3px 0 2px;color:#0f1a2b}
+.dl span{color:var(--muted);font-size:13.5px;line-height:1.6;display:block}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:26px 0 22px}
+.toc h2{font-size:16px;margin:0 0 10px;color:#0f1a2b;border:0;padding:0}
+.toc ol{margin:0;padding-inline-start:22px;list-style:arabic-indic;columns:2;column-gap:30px;font-size:14.5px;line-height:2}
+@media (max-width:640px){.toc ol{columns:1}}
+.toc a{color:var(--accent-dark);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+main.report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 26px 32px;margin:0 0 34px}
+.report h2{font-size:22px;color:var(--accent-dark);margin:36px 0 10px;border-right:5px solid var(--accent);padding-right:12px;border-bottom:0;line-height:1.5}
+.report h3{font-size:17.5px;color:#1a3f70;margin:24px 0 8px}
+.report p,.report li{font-size:16px}
+.report img{max-width:100%;height:auto;display:block;margin:16px auto 6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,26,43,.08)}
+.report em{display:block;text-align:center;color:var(--muted);font-style:normal;font-size:13.5px;margin-bottom:22px;line-height:1.7}
+.report code{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,monospace;font-size:13.5px;background:#eef2f8;padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:embed}
+.report pre{background:var(--code);color:#e8f0fb;padding:14px 16px;border-radius:10px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.75}
+.report pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.report table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+.report th,.report td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+.report th{background:#eef3fa}
+.report blockquote{border-right:4px solid #c9d8ec;background:#f7fafd;margin:14px 0;padding:8px 14px;border-radius:0 8px 8px 0}
+.report hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.report a{color:var(--accent);overflow-wrap:anywhere;word-break:break-word}
+.report p,.report li,.report td,.report th{overflow-wrap:anywhere}
+.report ul,.report ol{padding-inline-start:22px}
+footer{color:var(--muted);font-size:13.5px;padding:0 0 46px;text-align:center;line-height:2}
+footer a{color:var(--accent-dark)}
+@media print{
+  body{background:#fff;font-size:11.5pt;line-height:1.8}
+  .topbar,.downloads,.toc,.notice,footer,.hero .byline{display:none!important}
+  .hero{padding:0}.wrap{max-width:none;padding:0}
+  .cover{border:0;margin:0 0 10px}.cover td{background:#fff!important}
+  main.report{border:0;padding:0;margin:0;border-radius:0}
+  @page{size:A4;margin:18mm 16mm}
+  .report h2{page-break-after:avoid;font-size:15pt}
+  .report h3{page-break-after:avoid;font-size:12.5pt}
+  .report img{page-break-inside:avoid;box-shadow:none}
+  .report table{display:table;page-break-inside:avoid}
+}
+
+.slides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:24px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.card h2{font-size:17px;margin:0 0 8px;color:var(--accent-dark)}
+.card ul{margin:0;padding-inline-start:20px;font-size:14.8px;line-height:1.85}
+.card code{font-size:12.8px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <span>مشروع مادة <b>Information Security</b></span>
+  <nav><a href="index.html">التقرير</a><a href="report.pdf">PDF</a><a href="security-project.zip">ZIP</a></nav>
+</div></div>
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">مخطّط العرض التقديمي</p>
+    <h1>١٦ سلايد — استغلال وإصلاح SQL Injection و XSS</h1>
+    <p class="byline">كل سلايد: العنوان + النقط + الصورة المرتبطة. الصور في مجلد <code>screenshots/</code>.</p>
+  </header>
+  <div class="slides">
+<article class="card"><h2>سلايد ١ — الغلاف</h2><ul><li>تأمين تطبيق ويب: استغلال وإصلاح SQL Injection و XSS</li><li>الاسم / الرقم الجامعي / المادة / التاريخ</li></ul></article><article class="card"><h2>سلايد ٢ — السؤال</h2><ul><li>إيه الفرق بين كود شغّال وكود آمن؟ سطر واحد.</li><li>هدف المشروع: نشوف الثغرة، نستغلها، نصلّحها، ونثبت إنها بقت تفشل.</li></ul></article><article class="card"><h2>سلايد ٣ — التطبيق المستهدف: MiniBlog</h2><ul><li>Flask + SQLite — صفحة دخول + صفحة تعليقات.</li><li>مخطط: <code>users(id, username, password, role)</code> و <code>comments(id, author, body, created_at)</code>.</li><li>بيئة معزولة على 127.0.0.1 — ممنوع أي هدف حقيقي.</li></ul></article><article class="card"><h2>سلايد ٤ — SQL Injection: ليه بتحصل؟</h2><ul><li>كود مصاب: <code>&quot;... WHERE username = &#x27;%s&#x27; AND password = &#x27;%s&#x27;&quot; % (u, p)</code></li><li>المدخل بيبقى جزء من نص الاستعلام → <code>&#x27;</code> بتقفل النص.</li></ul></article><article class="card"><h2>سلايد ٥ — الاستغلال (١): تجاوز الدخول</h2><ul><li>Payload: <code>&#x27; OR 1=1 --</code></li><li>الاستعلام الناتج + شرح كل جزء.</li><li>صور: <code>02_sqli_bypass_payload.png</code> + <code>03_sqli_bypass_result.png</code></li></ul></article><article class="card"><h2>سلايد ٦ — الاستغلال (٢): سحب البيانات</h2><ul><li>Payload: <code>&#x27; UNION SELECT 1, group_concat(username || &#x27;:&#x27; || password), 3 FROM users --</code></li><li>صور: <code>04_sqli_union_payload.png</code> + <code>05_sqli_union_dump.png</code></li><li>النتيجة: كل المستخدمين وكلمات المرور نص صريح.</li></ul></article><article class="card"><h2>سلايد ٧ — التأثير</h2><ul><li>Confidentiality: سحب أي جدول.</li><li>Integrity: تعديل/حذف.</li><li>Availability: تعطيل.</li><li>وبعدها: Credential Stuffing على مواقع تانية.</li></ul></article><article class="card"><h2>سلايد ٨ — الإصلاح: Prepared Statements</h2><ul><li>قبل/بعد في الكود.</li><li><code>?</code> + tuple → الاستعلام بيتبعت كبنية، والقيمة كبيانات.</li><li>صور: <code>10_secure_sqli_attempt.png</code> + <code>11_secure_sqli_failed.png</code></li></ul></article><article class="card"><h2>سلايد ٩ — دفاع إضافي (Defense in Depth)</h2><ul><li>PBKDF2-SHA256 + Salt · Rate limit ٥/دقيقة · رسالة خطأ عامة · Audit Log.</li><li>صورة: <code>12_secure_audit_log.png</code></li></ul></article><article class="card"><h2>سلايد ١٠ — XSS: ليه بتحصل؟</h2><ul><li>كود مصاب: <code>{{ body|safe }}</code></li><li>Stored XSS = الـ Payload بيتخزن وبيتنفّذ عند كل زائر.</li></ul></article><article class="card"><h2>سلايد ١١ — الاستغلال</h2><ul><li><code>&lt;script&gt;alert(&#x27;Cookies: &#x27; + document.cookie)&lt;/script&gt;</code></li><li>دليل الـ Dialog: <code>Cookies: remember_me=admin|admin</code></li><li>صور: <code>07_xss_payload_typed.png</code> + <code>08_xss_executed.png</code></li></ul></article><article class="card"><h2>سلايد ١٢ — التأثير</h2><ul><li>Session Hijacking · Defacement · Phishing · Keylogging · Worm.</li><li>والأخطر: إنه دائم — بيفضل في الداتابيز.</li></ul></article><article class="card"><h2>سلايد ١٣ — الإصلاح</h2><ul><li>Output Encoding (شيل <code>|safe</code> → autoescape)</li><li>+ CSP <code>script-src &#x27;self&#x27;</code> + <code>HttpOnly</code> + <code>SameSite</code>.</li><li>صورة: <code>13_secure_xss_escaped.png</code></li></ul></article><article class="card"><h2>سلايد ١٤ — قبل وبعد</h2><ul><li>جدول المقارنة (٩ صفوف).</li></ul></article><article class="card"><h2>سلايد ١٥ — الخلاصة</h2><ul><li>الثغرة مش في النية، الثغرة في التفاصيل.</li><li>سؤال واحد قبل كل سطر: ده كود ولا بيانات؟</li></ul></article><article class="card"><h2>سلايد ١٦ — المراجع</h2><ul><li>OWASP Top 10 A03:2021 · OWASP Cheat Sheets · PortSwigger Academy · CWE-89 / CWE-79 · Flask &amp; Werkzeug Docs</li></ul></article>
+  </div>
+</div>
+</body>
+</html>
