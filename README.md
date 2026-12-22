@@ -1,193 +1,107 @@
-# مساعد المادة — Course Assistant (RAG)
+# Course Assistant (RAG) — Advanced Machine Learning project
 
-تطبيق ويب بيحوّل سلايدات ومحاضرات المادة (PDF عربي أو إنجليزي) لمساعد تقدر تسأله أي حاجة،
-وهو يجاوب **من المحاضرات نفسها** ويقولك الإجابة في أي ملف وأي صفحة. وفيه زرار بيولّد أسئلة
-MCQ بإجاباتها من نفس المادة.
+A local web app that turns lecture slides into a study assistant. Upload the PDFs of a course, ask a question in Arabic or English, and get an answer taken from the slides with the file and page it came from. It also generates multiple-choice quizzes from the same material.
 
-مشروع مادة **Advanced Machine Learning** — بيشتغل offline بالكامل، من غير أي API مدفوع،
-ومن غير أي مفتاح، ومن غير GPU.
+Built as the Advanced Machine Learning course project. It runs offline: no paid API, no API key, no GPU.
 
----
+**Live demo:** https://ahmedsaeed004.github.io/machine-learning-/
+The GitHub Pages version is a static copy that runs a simplified index in the browser so the app can be tried without installing anything. The full Python version (upload any PDF, build the index, the trained reranker) runs locally with `run.bat` or `run.sh`.
 
-## ١. تشغيل سريع على ويندوز
+![Answer with sources](screenshots/02-answer-english.png)
 
-1. نزّل الفولدر وفكّه في أي مكان (مثلًا `C:\ml-course-assistant`).
-2. دوس دبل كليك على **`run.bat`**.
-3. أول مرة هياخد دقيقة–تلاتة يجهّز البيئة، وبعدها المتصفح هيفتح لوحده على
-   `http://localhost:8501`.
+| Sources under an answer | Quiz, graded |
+|---|---|
+| ![sources](screenshots/04-sources.png) | ![quiz](screenshots/06-quiz-graded.png) |
 
-السلايدات التجريبية اللي في `sample_docs/` بتتحمّل تلقائيًا، فالتطبيق شغال من أول ثانية.
-لو المتصفح مفتحش، افتح اللينك اللي بيطلع في نافذة الأوامر بنفسك.
+| Arabic question (RTL) | How it works tab |
+|---|---|
+| ![arabic](screenshots/03-answer-arabic.png) | ![how it works](screenshots/08-how-it-works.png) |
 
-### التشغيل اليدوي (لو حبيت تعملها بنفسك أو على ماك/لينكس)
+## Quick start (Windows)
 
-```bat
+1. Unzip the folder anywhere, for example `C:\ml-course-assistant`.
+2. Double-click `run.bat`.
+3. The first run builds a virtual environment and takes a minute or two; after that the browser opens on `http://localhost:8501`.
+
+The sample lectures in `sample_docs/` are indexed automatically, so the app works from the first second.
+
+Manual start on any OS:
+
+```bash
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-على ماك/لينكس: `./run.sh` أو نفس الأوامر بـ `source .venv/bin/activate`.
+Requires Python 3.10 or newer. Nothing else.
 
-بيحتاج **Python 3.10 أو أحدث**. مفيش أي حاجة تانية.
-
----
-
-## ٢. طريقة الاستخدام
-
-1. من الشريط الجانبي: **ارفع محاضراتك** (PDF أو TXT) واضغط **ابني الفهرس**.
-   لو مرفعتش حاجة، البرنامج بيشتغل على `sample_docs/`.
-2. تبويب **💬 اسأل**: اكتب سؤالك بالعربي أو الإنجليزي، زي
-   «إيه الفرق بين bagging و boosting؟» أو `What is out-of-bag error?`.
-   الإجابة بتيجي من نص المحاضرة، وتحتها المصدر (الملف + رقم الصفحة) وكل المقاطع اللي اتسند عليها.
-3. تبويب **📝 كويز**: اختار عدد الأسئلة واضغط **ولّد الأسئلة**، جاوب، وبعدها **صحّح الإجابات**.
-   غيّر الـ `seed` عشان تطلع أسئلة تانية من نفس المادة.
-4. تبويب **📄 المستندات**: شوف النص اللي اتقرأ من كل صفحة (مفيد تتأكد إن الـ PDF نصّي مش صورة).
-5. تبويب **🧠 إزاي بيشتغل**: شرح الـ pipeline وأسئلة المناقشة المتوقعة.
-
-**سلايدات مصوّرة (سكان/صور) مش هتتفهرس** لأن مفيش OCR. الحل: اعملها OCR الأول
-(Adobe Acrobat، أو `ocrmypdf`، أو اطبعها PDF من PowerPoint).
-
-### شكل التطبيق
-
-| السؤال والإجابة | المصادر (الملف + الصفحة) |
-|---|---|
-| ![answer](screenshots/02-answer-english.png) | ![sources](screenshots/04-sources.png) |
-
-| سؤال عربي (RTL) | الكويز مع التصحيح |
-|---|---|
-| ![arabic](screenshots/03-answer-arabic.png) | ![quiz](screenshots/06-quiz-graded.png) |
-
-باقي الصور في فولدر `screenshots/`.
-
----
-
-
-### إعادة الترتيب بموديل Boosting (اختياري ومفعّل)
-
-`rerank.py` فيه موديل **Gradient Boosting** من scikit-learn بيعيد ترتيب المقاطع بعد
-الاسترجاع، متدرب على ٣٧ سؤالًا موسومًا من المحاضرتين. بيتحمّل تلقائيًا من
-`models/reranker.joblib` لو موجود، ولو مش موجود التطبيق بيشتغل بالترتيب العادي.
+## How it works
 
 ```
-python rerank.py train   # تدريب + حفظ الموديل + أرقام قبل/بعد
-python rerank.py cv      # تحقق متقاطع ٥ أضعاف (الرقم الأمين)
-python rerank.py eval    # تقييم الموديل المحفوظ
-```
-
-النتايج الحقيقية: في العينة hit@1 من 78% لـ100%؛ وعلى أسئلة محجوبة (CV) hit@3 من 98%
-لـ100% وMRR من 0.878 لـ0.889 بدون تغيير في hit@1. التفاصيل والحدود في القسم ٨ من
-`report.md`.
-
-## ٣. اختياري: إجابة مصاغة أحسن بمفتاح مجاني
-
-البرنامج شغال ١٠٠٪ من غيره. لو عايز الإجابة تتكتب بأسلوب أحسن (مع نفس الالتزام بالمصدر):
-
-1. اعمل مفتاح مجاني من [console.groq.com](https://console.groq.com) أو
-   [aistudio.google.com](https://aistudio.google.com).
-2. حطّه في ملف `.env` جنب `app.py`:
-
-```
-GROQ_API_KEY=gsk_...
-# أو
-GEMINI_API_KEY=AIza...
-```
-
-أو في ويندوز: `set GROQ_API_KEY=...` قبل تشغيل `run.bat`.
-لو المفتاح غلط أو النت وقع، التطبيق بيرجع تلقائيًا لوضع الاسترجاع من غير ما يقع.
-
----
-
-## ٤. ملفات المشروع
-
-| الملف | الوظيفة |
-|---|---|
-| `app.py` | واجهة Streamlit: الرفع، السؤال، الكويز، عرض المصادر |
-| `ingest.py` | قراءة الـ PDF بـ `pypdf` وتنضيف النص (تشكيل، ليجاتشرز، سطور مكسورة) |
-| `rag.py` | التقطيع، الفهرسة (TF-IDF هجين)، الاسترجاع، تكوين الإجابة، توليد الأسئلة |
-| `eval.py` | تقييم الاسترجاع على ١٢ سؤال (hit@k و MRR) |
-| `selftest.py` | اختبار سريع من غير واجهة: يفهرس، يسأل ٣ أسئلة، يولّد كويز |
-| `sample_docs/` | محاضرتين تجريبيتين (واحدة إنجليزي وواحدة عربي) |
-| `report.pdf` / `report_en.md` | تقرير المشروع بالإنجليزية (PDF جاهز للتسليم، ١٠ صفحات) + المصدر Markdown |
-| `report_ar.pdf` / `report.md` | النسخة العربية من التقرير (PDF + Markdown) |
-| `requirements.txt` | الاعتماديات (٤ باكدجات، مثبّتة الإصدار) |
-| `run.bat` / `run.sh` | تشغيل بضغطة على ويندوز / ماك ولينكس |
-
----
-
-## ٥. إزاي بيشتغل (الـ pipeline)
-
-```
-PDF ──pypdf──> نص كل صفحة ──تنضيف──> تقطيع (chunks ~900 حرف، تداخل 150)
-        │                                        │
-        │                                        ├── TF-IDF كلمات (1–2 gram)
-        │                                        └── TF-IDF حروف (3–5 char n-grams)
-        │                                                  │
-سؤال المستخدم ──نفس التحويل──> تشابه جيبي ──> أعلى k مقاطع ──> إجابة + مصادر
+PDF ──pypdf──> text per page ──clean──> chunks (~900 chars, 150 overlap)
+       │                                     │
+       │                                     ├── TF-IDF words (1–2 grams)
+       │                                     └── TF-IDF characters (3–5 n-grams)
+       │                                               │
+question ──same transform──> cosine similarity ──> top k chunks ──> answer + sources
                                                               │
-                                              (اختياري) LLM مجاني يصيغ الإجابة
+                                              (optional) free LLM rewrites the answer
 ```
 
-- **التطبيع العربي:** شيل التشكيل والتطويل، وتوحيد (أ/إ/آ→ا)، (ى→ي)، (ة→ه)، وده اللي
-  بيخلي «مقاييس» و«المقاييس» يتقابلوا.
-- **ليه TF-IDF مش embeddings؟** عشان يشتغل من غير أي تحميل موديل ولا نت ولا GPU،
-  وسريع، وبيطلع أرقام كويسة (شوف التقييم تحت). الـ char n-grams بتعوّض مشكلة الصرف العربي.
-- **وضع الإجابة الافتراضي extractive:** مفيش توليد خالص، الجُمل بتتختار من المحاضرة
-  بوزن IDF لكلمات السؤال — يعني مفيش هلوسة، وكل جملة جنبها صفحتها.
-- **وضع LLM (اختياري):** نفس المقاطع بتتبعت للموديل بتعليمات إنه ما يجاوبش من برّه النص،
-  وأي استثناء بيرجع للوضع الأول.
+- **Arabic normalisation** strips diacritics and tatweel and unifies alef, ya and ta-marbuta forms, so `مقاييس` and `المقاييس` meet.
+- **Why TF-IDF instead of embeddings:** it needs no model download, no network and no GPU, it is fast, and the numbers hold up (see the evaluation below). Character n-grams cover Arabic morphology.
+- **Answers are extractive by default:** sentences are selected from the lecture and weighted by the question's IDF, so nothing is invented and every sentence keeps its page number.
+- **Optional LLM mode:** the same chunks go to a free model (Groq or Gemini) with instructions to answer only from the context; any failure falls back to the extractive mode.
 
-### التقييم (نتيجة فعلية من `python eval.py`)
+### Retrieval evaluation (`python eval.py`)
 
-| المقياس | النتيجة |
+| Metric | Result |
 |---|---|
-| hit@1 | **10/12 = 83%** |
-| hit@3 | **12/12 = 100%** |
-| hit@4 | 12/12 = 100% |
-| MRR@3 | **0.917** |
+| hit@1 | 10/12 = 83% |
+| hit@3 | 12/12 = 100% |
+| MRR@3 | 0.917 |
 
-الأسئلة اللي فشلت في top-1 اتصابت في top-3، والتفاصيل في `report.md`.
+### Boosting reranker
 
----
+`rerank.py` trains a scikit-learn Gradient Boosting model that reorders the retrieved chunks, on 37 labelled questions from the two sample lectures. It loads automatically from `models/reranker.joblib`.
 
-## ٦. أسئلة متوقعة في المناقشة
+```bash
+python rerank.py train   # train, save the model, print before/after
+python rerank.py cv      # 5-fold cross validation (the honest number)
+python rerank.py eval    # evaluate the saved model
+```
 
-**ليه استخدمت RAG مش موديل متدرب؟**
-لأن المادة بتتغير كل ترم، والـ RAG بيخلّي المعرفة في المستندات مش في أوزان الموديل:
-ترفع سلايدات جديدة، والمساعد بيجاوب منها فورًا من غير أي تدريب. وكمان كل إجابة ليها مصدر.
+| Setting | hit@1 | hit@3 | MRR |
+|---|---|---|---|
+| In-sample, before rerank | 78% | 98% | 0.878 |
+| In-sample, after rerank | 100% | 100% | 0.889 |
+| Cross-validated, after rerank | unchanged | 100% | 0.889 |
 
-**إيه الفرق بين retrieval و generation هنا؟**
-الـ retrieval هو اللي بيختار المقاطع (TF-IDF + cosine). الـ generation (اختياري) بيصيغ
-نفس المقاطع بأسلوب أحسن. الجودة الحقيقية بتيجي من الـ retrieval؛ لو المقطع الغلط اتجاب،
-مفيش LLM هينقذ الإجابة.
+The reranker lifts hit@3 and MRR and does not change cross-validated hit@1; the full discussion, including why, is section 8 of `report.md`.
 
-**إزاي تمنع الهلوسة؟**
-الوضع الافتراضي extractive: مفيش نص جديد، الجُمل منقولة حرفيًا من المحاضرة. وفي وضع
-الـ LLM البرومبت بيلزمه بالسياق، والـ sources معروضة للمستخدم عشان يتأكد بنفسه.
+## Project files
 
-**إزاي بتقيّم النظام؟**
-مقياسين: **retrieval hit rate** (هل الصفحة الصح جت في top-k؟) و**faithfulness**
-(هل الإجابة كلها من النص؟). الأول متقاس بالأرقام في `eval.py`، والتاني مضمون بحكم
-إن الوضع الافتراضي extractive.
-
-**ليه char n-grams؟**
-عشان العربي فيه لواحق وسوابق كتير («المقاييس»، «مقاييس»، «بالمقاييس»)؛ مقارنة الحروف
-بتخلي المطابقة تصمد لو الجذر واحد، من غير ما نحتاج stemmer.
-
-**إيه حدود المشروع؟**
-سلايدات مصوّرة بدون OCR مش هتتفهرس. الأسئلة اللي محتاجة تجميع معلومات من أكتر من
-صفحة أضعف في الوضع الاسترجاعي. المرادفات البعيدة (سؤال بكلمة مختلفة تمامًا عن المحاضرة)
-ممكن تفشل، والحل embeddings كثيفة.
-
----
-
-## ٧. مشاكل شائعة
-
-| المشكلة | الحل |
+| File | Purpose |
 |---|---|
-| `python` not found | ثبّت Python 3.10+ وفعّل "Add python.exe to PATH" |
-| `pip` بياخد وقت طويل | أول مرة بس؛ بعدها بيبقى مخزّن |
-| الصفحات بتطلع فاضية | الـ PDF صور؛ محتاج OCR |
-| البورت 8501 مشغول | `python -m streamlit run app.py --server.port 8502` |
-| مفيش نت خالص | التطبيق شغال عادي؛ بس مفتاح الـ LLM مش هيشتغل |
+| `app.py` | Streamlit interface: upload, ask, quiz, sources |
+| `ingest.py` | PDF reading with `pypdf` and text cleaning |
+| `rag.py` | chunking, hybrid TF-IDF index, retrieval, answer composition, quiz generation |
+| `rerank.py` | Gradient Boosting reranker: training, cross validation, evaluation |
+| `eval.py` | retrieval evaluation on 12 questions (hit@k, MRR) |
+| `selftest.py` | headless smoke test: index, ask three questions, generate a quiz |
+| `sample_docs/` | two sample lectures, one English and one Arabic |
+| `report.pdf`, `report_en.md` | project report, English, 10 pages |
+| `report_ar.pdf`, `README.ar.md` | Arabic versions |
+| `screenshots/` | interface screenshots |
+| `run.bat`, `run.sh` | one-click start |
+
+## Limitations
+
+- Scanned or photographed slides are not indexed: there is no OCR. Run them through OCR first (`ocrmypdf`, Acrobat, or print to PDF from PowerPoint).
+- Questions that need information combined across several pages are weaker in extractive mode.
+- Distant synonyms can miss; dense embeddings would fix that at the cost of offline simplicity.
+
+## Arabic
+
+النسخة العربية من هذا الملف: [README.ar.md](README.ar.md)
